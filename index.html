@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Her Song" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#2f1830" />
+<title>Song Story Builder</title>
+<style>
+  :root{
+    --plum:#3b1e3f;
+    --plum2:#54294f;
+    --rose:#c65b7c;
+    --rose-soft:#e79bb2;
+    --gold:#d9a34a;
+    --cream:#fbf4ec;
+    --cream2:#f3e7da;
+    --ink:#2a1a2b;
+    --muted:#8a7382;
+    --line:#e6d5cf;
+    --ok:#3f8f6b;
+    --shadow:0 10px 40px rgba(59,30,63,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(160deg,#4a2247 0%, #2f1830 60%, #241326 100%);
+    color:var(--ink);
+    min-height:100vh;
+    padding:28px 16px 80px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+
+  /* Header */
+  .hero{
+    text-align:center;color:var(--cream);margin-bottom:22px;
+  }
+  .hero .heart{font-size:34px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+  .hero h1{
+    font-size:30px;margin:8px 0 4px;font-weight:800;letter-spacing:-.4px;
+    background:linear-gradient(90deg,var(--rose-soft),var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p{color:#e9d6df;margin:0;font-size:15px;opacity:.9}
+
+  /* Card */
+  .card{
+    background:var(--cream);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    padding:30px 30px 26px;
+    position:relative;
+    overflow:hidden;
+  }
+  .card:before{
+    content:"";position:absolute;top:0;left:0;right:0;height:5px;
+    background:linear-gradient(90deg,var(--rose),var(--gold));
+  }
+
+  /* Progress */
+  .progress-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .step-label{font-size:13px;font-weight:700;color:var(--rose);text-transform:uppercase;letter-spacing:.6px}
+  .step-count{font-size:13px;color:var(--muted);font-weight:600}
+  .bar{height:8px;background:var(--cream2);border-radius:20px;overflow:hidden;margin-bottom:26px}
+  .bar > div{height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--gold));border-radius:20px;transition:width .35s ease}
+
+  h2.section-title{font-size:23px;margin:0 0 4px;color:var(--plum);font-weight:800;letter-spacing:-.3px}
+  p.section-note{margin:0 0 22px;color:var(--muted);font-size:14.5px;line-height:1.5}
+
+  .field{margin-bottom:22px}
+  .field label{display:block;font-weight:700;color:var(--ink);font-size:15.5px;margin-bottom:3px}
+  .field .hint{display:block;color:var(--muted);font-size:13.5px;line-height:1.45;margin-bottom:8px}
+  .field .eg{
+    display:block;font-size:13px;color:#9a6b57;background:#fdf6ee;border-left:3px solid var(--gold);
+    padding:7px 11px;border-radius:0 8px 8px 0;margin-bottom:9px;line-height:1.45;font-style:italic;
+  }
+  input[type=text], textarea, select{
+    width:100%;font-family:inherit;font-size:15px;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;background:#fff;
+    transition:border-color .15s, box-shadow .15s;resize:vertical;
+  }
+  textarea{min-height:96px;line-height:1.5}
+  input:focus, textarea:focus, select:focus{
+    outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(198,91,124,.14)
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .chip{
+    border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font-size:13.5px;
+    cursor:pointer;color:var(--ink);user-select:none;transition:all .12s;font-weight:600;
+  }
+  .chip:hover{border-color:var(--rose-soft)}
+  .chip.on{background:var(--rose);border-color:var(--rose);color:#fff}
+
+  /* Nav */
+  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+  button{font-family:inherit;cursor:pointer;border:none;font-weight:700;font-size:15px;border-radius:12px;padding:13px 24px;transition:transform .08s, box-shadow .15s, background .15s}
+  button:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(90deg,var(--rose),#b34a6d);color:#fff;box-shadow:0 6px 18px rgba(179,74,109,.32)}
+  .btn-primary:hover{box-shadow:0 8px 22px rgba(179,74,109,.42)}
+  .btn-ghost{background:transparent;color:var(--plum);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--rose-soft);background:#fff}
+  .btn-ghost[disabled]{opacity:.35;cursor:not-allowed}
+
+  /* Welcome + review specifics */
+  .welcome ul{padding-left:20px;color:var(--ink);line-height:1.7;font-size:15px}
+  .welcome li{margin-bottom:6px}
+  .save-note{margin-top:16px;font-size:13px;color:var(--muted);text-align:center}
+  .save-note b{color:var(--rose)}
+
+  .review-block{margin-bottom:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .review-block h4{margin:0;padding:11px 15px;background:var(--cream2);font-size:14px;color:var(--plum);font-weight:800}
+  .review-item{padding:10px 15px;border-top:1px solid var(--line)}
+  .review-item .q{font-size:12.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+  .review-item .a{font-size:14.5px;color:var(--ink);line-height:1.5;white-space:pre-wrap}
+  .review-item .a.empty{color:#c3b2bb;font-style:italic}
+
+  .export-actions{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+  .export-actions button{width:100%}
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+    background:var(--plum);color:#fff;padding:13px 22px;border-radius:12px;font-weight:600;font-size:14.5px;
+    box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:all .3s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .footer-tools{text-align:center;margin-top:18px}
+  .footer-tools a{color:#e9d6df;font-size:12.5px;text-decoration:none;opacity:.7;margin:0 8px;cursor:pointer}
+  .footer-tools a:hover{opacity:1;text-decoration:underline}
+
+  @media (max-width:560px){
+    .card{padding:24px 18px 22px}
+    .hero h1{font-size:25px}
+    button{padding:12px 18px;font-size:14.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="heart">&#128149;</div>
+    <h1>Song Story Builder</h1>
+    <p>Everything we need to write her song &mdash; in your own words.</p>
+  </div>
+
+  <div class="card">
+    <div class="progress-head">
+      <span class="step-label" id="stepLabel">Welcome</span>
+      <span class="step-count" id="stepCount"></span>
+    </div>
+    <div class="bar"><div id="barFill"></div></div>
+
+    <div id="stepBody"><!-- injected --></div>
+
+    <div class="nav">
+      <button class="btn-ghost" id="backBtn" onclick="go(-1)">&larr; Back</button>
+      <button class="btn-primary" id="nextBtn" onclick="go(1)">Next &rarr;</button>
+    </div>
+    <div class="save-note">Your answers <b>save automatically</b> in this browser. You can close it and come back anytime.</div>
+  </div>
+
+  <div class="footer-tools">
+    <a onclick="clearAll()">Start over</a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ------------------------------------------------------------------ *
+ *  Song Story Builder — single-file guided intake for an AI love song
+ *  Fill it out, hit "Finish & Save My File", email the file back.
+ * ------------------------------------------------------------------ */
+
+const STORAGE_KEY = "songStoryBuilder.v1";
+
+/* Each step = a group of questions. type "chips" is single/multi select. */
+const STEPS = [
+  {
+    id:"welcome", label:"Welcome", title:"Let's build her song, together.",
+    note:"This walks you through everything the writing team needs. There are no wrong answers &mdash; the more real and specific you are, the more the song will sound like <em>you two</em>. Rough notes are perfectly fine; we'll shape them. Takes about 15&ndash;20 minutes, and it saves as you go.",
+    welcome:true
+  },
+  {
+    id:"essentials", label:"The Essentials", title:"First, the basics.",
+    note:"Just so everything is spelled and named the way you'd want to hear it sung.",
+    fields:[
+      {k:"yourName", label:"Your name", type:"text", hint:"Who the song is from.", eg:"e.g. Tom"},
+      {k:"herName", label:"Her name", type:"text", hint:"Spelled the way it should appear.", eg:"e.g. Sarah"},
+      {k:"nickname", label:"What you call her", hint:"Any pet name or nickname you actually use for her. Leave blank if none.", eg:'e.g. “Sare-bear,” “my girl,” “Sunshine”'},
+      {k:"occasion", label:"What's the occasion?", hint:"Is this for an anniversary, birthday, “just because”, a surprise? When does she need to hear it by?", eg:"e.g. Our 10th anniversary on Sept 3rd — total surprise"},
+    ]
+  },
+  {
+    id:"story", label:"Your Story", title:"How your story began.",
+    note:"A song needs a beginning. Paint the picture of the two of you.",
+    fields:[
+      {k:"howMet", label:"How and when did you meet?", type:"area", hint:"Where were you, what happened, what was your first impression of her?", eg:"e.g. We met at my cousin's cookout in 2014. She laughed at a dumb joke nobody else did and I was done for."},
+      {k:"firstNotice", label:"When did you know she was the one?", type:"area", hint:"The moment it went from 'I like her' to 'it's her.'", eg:"e.g. The night my truck broke down and she drove an hour in the rain without me even asking."},
+      {k:"together", label:"Your life together now", type:"area", hint:"How long have you been together? Married? Kids, pets, a home, a life you built? A few lines.", eg:"e.g. Married 8 years, two kids, a stubborn dog named Boone, and a little house we fixed up ourselves."},
+    ]
+  },
+  {
+    id:"heart", label:"The Heart of It", title:"The beast &mdash; and how she calmed it.",
+    note:"This is the soul of the song. Take your time. Be as honest as you're comfortable being &mdash; this is what will move her.",
+    fields:[
+      {k:"before", label:"Who were you before her?", type:"area", hint:"You mentioned a 'beast' inside you &mdash; the anger, the aggression. What did that look like? What was that weight like to carry?", eg:"e.g. I had a short fuse and a lot of anger I didn't understand. I'd push people away before they could leave."},
+      {k:"turningPoint", label:"How did she change that?", type:"area", hint:"What did she do, say, or simply BE that started calming that beast? Was there a turning-point moment?", eg:"e.g. She never flinched at the worst of me. She'd just stay, steady, until the storm passed — and slowly the storms got smaller."},
+      {k:"positive", label:"Negative into positive", type:"area", hint:"You said she turned your negative aggression into positive action. What does that look like today? What do you channel it into now?", eg:"e.g. That fire that used to burn everything down now goes into providing for my family and coaching my kid's team."},
+      {k:"saved", label:"“She saved me” — say it in your words", type:"area", hint:"Finish this thought however feels true: 'If it weren't for her, I...' or 'She saved me from...'", eg:"e.g. If it weren't for her, I don't know if I'd have made it out of that dark stretch at all. She's the reason I'm still standing."},
+    ]
+  },
+  {
+    id:"details", label:"The Little Things", title:"The details that make it hers.",
+    note:"Specific beats generic every time. These little truths are what will make her cry &mdash; because only YOU could have written them.",
+    fields:[
+      {k:"loveAbout", label:"What do you love that only you would notice?", type:"area", hint:"Her quirks, habits, the way she does small things. The stuff that makes her HER.", eg:"e.g. The way she hums when she cooks. How she steals my hoodies. That she cries at every commercial."},
+      {k:"memory", label:"One moment you'll never forget", type:"area", hint:"A specific memory &mdash; a trip, an ordinary Tuesday, a hard day you got through together. Details: where, what it smelled like, what she wore.", eg:"e.g. Dancing in the kitchen at 2am to no music the night we brought our daughter home."},
+      {k:"inside", label:"Inside jokes, sayings, or things 'just yours'", type:"area", hint:"A phrase you two always say, a song that's 'yours', a place that means something. Optional but gold.", eg:'e.g. We always say “to the moon” instead of goodbye. “Our song” is whatever’s on when we’re driving nowhere.'},
+    ]
+  },
+  {
+    id:"message", label:"The Message", title:"What you want her to know.",
+    note:"If she only truly heard one thing, what would it be?",
+    fields:[
+      {k:"feel", label:"What do you want her to FEEL when she hears it?", type:"area", hint:"Cherished? Chosen? Understood? Like the hero of your story? Name the feeling.", eg:"e.g. I want her to feel how completely she is loved, and that she rescued me without ever asking for credit."},
+      {k:"unsaid", label:"Something you've never fully said out loud", type:"area", hint:"The thing that's hard to say face to face. The song can say it for you.", eg:"e.g. That I know I'm not always easy to love, and I see everything she carries for us."},
+      {k:"promise", label:"A promise or a vow for the road ahead", type:"area", hint:"Where's this going? What are you promising her from here?", eg:"e.g. That every day I'll keep choosing her, and keep being the man she believed I could be."},
+    ]
+  },
+  {
+    id:"sound", label:"The Sound", title:"Now &mdash; how should it sound?",
+    note:"Don't overthink this. Even 'something like ___' helps a lot. There are no wrong picks.",
+    fields:[
+      {k:"genre", label:"Style / genre", type:"chips", multi:true,
+        options:["Country","Acoustic / singer-songwriter","Soul / R&B","Pop","Rock","Folk","Gospel / worship","Hip-hop / rap","Blues","Classic ballad","Not sure — you pick"],
+        hint:"Pick one or a few. What she'd love matters more than what's 'cool.'"},
+      {k:"vocal", label:"Voice singing it", type:"chips", multi:false,
+        options:["Male voice","Female voice","Duet","Doesn't matter"],
+        hint:"Whose voice tells this story best?"},
+      {k:"mood", label:"Overall mood", type:"chips", multi:true,
+        options:["Tender / intimate","Powerful / anthemic","Joyful / celebratory","Bittersweet","Hopeful","Raw & emotional","Warm & easygoing"],
+        hint:"How should the room feel when it plays?"},
+      {k:"tempo", label:"Pace", type:"chips", multi:false,
+        options:["Slow ballad","Mid-tempo","Upbeat","Build from soft to big","Not sure"],
+        hint:""},
+      {k:"references", label:"Songs or artists to sound like", type:"area",
+        hint:"THE most useful answer on this page. Name any songs, artists, or a specific vibe you'd love it to live near. Even 'that Zac Brown / Ed Sheeran kind of feel.'",
+        eg:'e.g. Something like “Die a Happy Man” by Thomas Rhett, or the feel of John Legend’s “All of Me.”'},
+    ]
+  },
+  {
+    id:"craft", label:"Finishing Touches", title:"A few craft choices.",
+    note:"Last set. These help us nail the writing.",
+    fields:[
+      {k:"useName", label:"Should the song say her name out loud?", type:"chips", multi:false,
+        options:["Yes, use her name","No, keep it 'you'","Only in the chorus","You decide"],
+        hint:""},
+      {k:"mustInclude", label:"Any exact words or lines that MUST be in it", type:"area",
+        hint:"A phrase that's meaningful, a line you want sung word-for-word, a date, a place name.", eg:'e.g. Please include “you calmed the storm in me” and mention Cedar Lake.'},
+      {k:"avoid", label:"Anything to AVOID", type:"area",
+        hint:"Topics, words, or a past you'd rather not touch. Anything that would make it land wrong.", eg:"e.g. Don't mention my drinking directly. Nothing too religious. No cursing."},
+      {k:"cleanExplicit", label:"Clean or explicit?", type:"chips", multi:false,
+        options:["Keep it clean","A little edge is okay","Doesn't matter"], hint:""},
+      {k:"anythingElse", label:"Anything else at all?", type:"area",
+        hint:"Dump anything here that didn't have a box. A stray memory, a worry, a hope. It all helps.", eg:"e.g. She always said no one ever wrote her a song. I want to be the one who did."},
+    ]
+  },
+  {
+    id:"review", label:"Finish", title:"That's everything. Look it over.",
+    note:"Review below, tweak anything you want, then save your file and send it back. That single file is all that's needed.",
+    review:true
+  }
+];
+
+let current = 0;
+let data = load();
+
+/* ---------- persistence ---------- */
+function load(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch(e){ return {}; }
+}
+function save(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
+}
+function clearAll(){
+  if(confirm("Clear all answers and start over? This can't be undone.")){
+    data = {}; save(); current = 0; render();
+  }
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  const step = STEPS[current];
+  document.getElementById("stepLabel").innerHTML = step.label;
+  document.getElementById("stepCount").textContent = "Step " + (current+1) + " of " + STEPS.length;
+  document.getElementById("barFill").style.width = ((current)/(STEPS.length-1)*100) + "%";
+
+  const body = document.getElementById("stepBody");
+  let html = '<h2 class="section-title">'+step.title+'</h2><p class="section-note">'+step.note+'</p>';
+
+  if(step.welcome){
+    html += '<div class="welcome"><p style="margin:0 0 10px;color:var(--ink);font-size:15px;line-height:1.6">Here’s what we’ll cover:</p><ul>'
+      + '<li><b>Your story</b> — how you met and the life you’ve built</li>'
+      + '<li><b>The heart of it</b> — how she changed you for the better</li>'
+      + '<li><b>The little things</b> — the details only you know</li>'
+      + '<li><b>The message</b> — what you want her to feel</li>'
+      + '<li><b>The sound</b> — the style of music you’d love</li>'
+      + '</ul></div>';
+  } else if(step.review){
+    html += renderReview();
+  } else {
+    step.fields.forEach(f=>{ html += renderField(f); });
+  }
+  body.innerHTML = html;
+
+  // nav buttons
+  document.getElementById("backBtn").disabled = (current===0);
+  const nextBtn = document.getElementById("nextBtn");
+  if(step.welcome){ nextBtn.innerHTML = "Let's begin &rarr;"; }
+  else if(current === STEPS.length-1){ nextBtn.style.display="none"; }
+  else { nextBtn.innerHTML = "Next &rarr;"; nextBtn.style.display=""; }
+  if(current !== STEPS.length-1) nextBtn.style.display="";
+
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function renderField(f){
+  const val = data[f.k];
+  let inner = '<div class="field"><label>'+f.label+'</label>';
+  if(f.hint) inner += '<span class="hint">'+f.hint+'</span>';
+  if(f.eg) inner += '<span class="eg">'+f.eg+'</span>';
+
+  if(f.type==="area"){
+    inner += '<textarea data-k="'+f.k+'" oninput="onInput(this)">'+esc(val||"")+'</textarea>';
+  } else if(f.type==="chips"){
+    inner += '<div class="chips">';
+    const sel = f.multi ? (Array.isArray(val)?val:[]) : val;
+    f.options.forEach(opt=>{
+      const on = f.multi ? sel.includes(opt) : sel===opt;
+      inner += '<span class="chip'+(on?' on':'')+'" onclick="toggleChip(\''+f.k+'\',this,'+(f.multi?'true':'false')+')" data-opt="'+esc(opt)+'">'+opt+'</span>';
+    });
+    inner += '</div>';
+  } else {
+    inner += '<input type="text" data-k="'+f.k+'" value="'+esc(val||"")+'" oninput="onInput(this)" />';
+  }
+  inner += '</div>';
+  return inner;
+}
+
+function renderReview(){
+  let html = '';
+  STEPS.forEach(step=>{
+    if(!step.fields) return;
+    html += '<div class="review-block"><h4>'+step.label+'</h4>';
+    step.fields.forEach(f=>{
+      let v = data[f.k];
+      if(Array.isArray(v)) v = v.join(", ");
+      const empty = !v || !(""+v).trim();
+      html += '<div class="review-item"><div class="q">'+stripTags(f.label)+'</div>'
+            + '<div class="a'+(empty?' empty':'')+'">'+(empty?"(left blank — that’s okay)":esc(v))+'</div></div>';
+    });
+    html += '</div>';
+  });
+  html += '<div class="export-actions">'
+        + '<button class="btn-primary" onclick="emailAnswers()">&#9993;&nbsp; Finish &amp; Email My Answers</button>'
+        + '<button class="btn-ghost" onclick="copyText()">&#128203;&nbsp; Or copy everything (paste into a text)</button>'
+        + '<button class="btn-ghost" onclick="downloadFile()">Or save it as a file</button>'
+        + '</div>';
+  return html;
+}
+
+/* ---------- input handlers ---------- */
+function onInput(el){ data[el.getAttribute("data-k")] = el.value; save(); }
+function toggleChip(key, el, multi){
+  const opt = el.getAttribute("data-opt");
+  if(multi){
+    let arr = Array.isArray(data[key])?data[key]:[];
+    if(arr.includes(opt)){ arr = arr.filter(x=>x!==opt); el.classList.remove("on"); }
+    else { arr.push(opt); el.classList.add("on"); }
+    data[key]=arr;
+  } else {
+    data[key]=opt;
+    el.parentNode.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));
+    el.classList.add("on");
+  }
+  save();
+}
+
+function go(dir){
+  const next = current + dir;
+  if(next<0 || next>=STEPS.length) return;
+  current = next; render();
+}
+
+/* ---------- export ---------- */
+function collectPairs(){
+  const out = [];
+  STEPS.forEach(step=>{
+    if(!step.fields) return;
+    out.push({heading: stripTags(step.label)});
+    step.fields.forEach(f=>{
+      let v = data[f.k];
+      if(Array.isArray(v)) v = v.join(", ");
+      out.push({q: stripTags(f.label), a: (v && (""+v).trim()) ? (""+v).trim() : ""});
+    });
+  });
+  return out;
+}
+
+function buildPlainText(){
+  const who = (data.yourName||"").trim();
+  const her = (data.herName||"").trim();
+  let t = "SONG STORY";
+  if(who || her) t += " — " + (who||"?") + " for " + (her||"?");
+  t += "\n" + "=".repeat(50) + "\n\n";
+  collectPairs().forEach(p=>{
+    if(p.heading){ t += "\n### " + p.heading.toUpperCase() + "\n"; }
+    else { t += p.q + ":\n" + (p.a || "(blank)") + "\n\n"; }
+  });
+  return t;
+}
+
+function buildExportHtml(){
+  const who = esc((data.yourName||"").trim());
+  const her = esc((data.herName||"").trim());
+  const titleLine = (who||her) ? (who||"?")+" &#128149; "+(her||"?") : "A Song Story";
+  let rows = "";
+  collectPairs().forEach(p=>{
+    if(p.heading){
+      rows += '<h2>'+esc(p.heading)+'</h2>';
+    } else {
+      const empty = !p.a;
+      rows += '<div class="item"><div class="q">'+esc(p.q)+'</div><div class="a'+(empty?' empty':'')+'">'
+            + (empty ? "(left blank)" : esc(p.a)) + '</div></div>';
+    }
+  });
+  const json = JSON.stringify(data).replace(/</g,"\\u003c");
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>'
+  + '<meta name="viewport" content="width=device-width, initial-scale=1.0"/>'
+  + '<title>Song Story — '+ (who||"") + (her?(" for "+her):"") + '</title>'
+  + '<style>'
+  + 'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;'
+  + 'background:#2f1830;color:#2a1a2b;margin:0;padding:34px 16px 70px;}'
+  + '.sheet{max-width:720px;margin:0 auto;background:#fbf4ec;border-radius:18px;padding:34px 34px 30px;'
+  + 'box-shadow:0 12px 44px rgba(0,0,0,.3);border-top:6px solid #c65b7c}'
+  + '.head{text-align:center;margin-bottom:26px}'
+  + '.head .h{font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#c65b7c;font-weight:800}'
+  + '.head .n{font-size:27px;font-weight:800;color:#3b1e3f;margin-top:6px}'
+  + 'h2{font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:#b34a6d;'
+  + 'border-bottom:2px solid #e6d5cf;padding-bottom:6px;margin:26px 0 12px}'
+  + '.item{margin-bottom:14px}'
+  + '.q{font-size:12.5px;font-weight:700;color:#8a7382;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}'
+  + '.a{font-size:15px;line-height:1.55;color:#2a1a2b;white-space:pre-wrap}'
+  + '.a.empty{color:#c3b2bb;font-style:italic}'
+  + '.foot{text-align:center;margin-top:26px;font-size:12px;color:#a892a0}'
+  + '</style></head><body><div class="sheet">'
+  + '<div class="head"><div class="h">Song Story</div><div class="n">'+titleLine+'</div></div>'
+  + rows
+  + '<div class="foot">Created with the Song Story Builder</div>'
+  + '</div>'
+  + '<script type="application/json" id="songData">'+json+'<\/script>'
+  + '</body></html>';
+}
+
+function safeName(){
+  const who=(data.yourName||"").trim().replace(/[^a-z0-9]+/ig,"-");
+  const her=(data.herName||"").trim().replace(/[^a-z0-9]+/ig,"-");
+  let n = "Song-Story";
+  if(her) n += "-for-"+her;
+  if(who) n += "-by-"+who;
+  return n.replace(/-+/g,"-").replace(/^-|-$/g,"") + ".html";
+}
+
+function downloadFile(){
+  const html = buildExportHtml();
+  const blob = new Blob([html], {type:"text/html"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href=url; a.download=safeName();
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  toast("Saved! Now just email that file back. ❤️");
+}
+
+/* Pre-addressed email back to the person who sent the tool. */
+const SEND_TO_EMAIL = "purpleshark2021@gmail.com";
+function emailAnswers(){
+  const subj = "Song story from " + (data.yourName||"me") + (data.herName?(" for "+data.herName):"");
+  const body = buildPlainText();
+  const href = "mailto:" + SEND_TO_EMAIL + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
+  window.location.href = href;
+  toast("Opening your email — just hit send. ❤️");
+}
+
+function copyText(){
+  const t = buildPlainText();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(()=>toast("Copied! Paste it into an email or text."),()=>fallbackCopy(t));
+  } else { fallbackCopy(t); }
+}
+function fallbackCopy(t){
+  const ta=document.createElement("textarea");
+  ta.value=t; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast("Copied!"); }catch(e){ toast("Couldn't auto-copy — select all and copy manually."); }
+  document.body.removeChild(ta);
+}
+
+/* ---------- helpers ---------- */
+function esc(s){ return (""+s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function stripTags(s){ return (""+s).replace(/<[^>]*>/g,""); }
+let toastT;
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"), 3200);
+}
+
+render();
+</script>
+</body>
+</html>
